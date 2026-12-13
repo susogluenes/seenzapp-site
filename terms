@@ -1,0 +1,48 @@
+/* "Gizlilik Politikası" bağlantısı (Profil ve giriş/kayıt ekranında ortak). Adres: lib/legal.ts */
+
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { openPrivacyPolicy } from '../lib/legal';
+import { T } from '../lib/ui';
+
+type Props = {
+  lead?: string; // bağlantıdan önceki metin, ör. "Hesap oluşturarak "
+  trail?: string; // bağlantıdan sonraki metin, ör. "'nı kabul etmiş olursun."
+};
+
+export default function PrivacyLink({ lead, trail }: Props) {
+  const [failed, setFailed] = useState(false);
+
+  const open = async () => {
+    setFailed(false);
+    const ok = await openPrivacyPolicy();
+    if (!ok) setFailed(true);
+  };
+
+  return (
+    <View style={s.wrap}>
+      <Pressable
+        onPress={open}
+        style={({ pressed }) => [s.btn, pressed && { opacity: 0.7 }]}
+        accessibilityRole="link"
+        accessibilityLabel="Gizlilik Politikası, tarayıcıda açılır"
+      >
+        <Text style={s.text}>
+          {lead}
+          <Text style={s.link}>Gizlilik Politikası</Text>
+          {trail}
+        </Text>
+      </Pressable>
+      {failed && <Text style={s.error}>Bağlantı açılamadı. Biraz sonra tekrar dene.</Text>}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  wrap: { alignItems: 'center' },
+  btn: { minHeight: T.hit, alignItems: 'center', justifyContent: 'center', paddingHorizontal: T.space.md },
+  text: { ...T.type.footnote, color: T.color.textDim, textAlign: 'center' },
+  link: { color: T.color.text, textDecorationLine: 'underline', fontWeight: '600' },
+  error: { ...T.type.footnote, color: T.color.danger, textAlign: 'center' },
+});
+
